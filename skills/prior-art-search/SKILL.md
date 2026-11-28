@@ -1,109 +1,144 @@
 ---
 name: prior-art-search
-description: Plan and run an examiner-style prior-art search for patent claims or an invention, using CPC and IPC classification plus keyword strategies across patent databases (Google Patents, Espacenet, USPTO, WIPO PATENTSCOPE, CNIPA) and non-patent literature, then rank references by overlap risk. Uses web search when it is available in the chat; otherwise produces ready-to-run search strings and analyzes results the user pastes. Use when the user asks for a prior art search, patent search, 现有技术检索 or 专利检索, or wants to find references against claims.
-license: MIT (adapted from wanshuiyin/Auto-claude-code-research-in-sleep; see LICENSE)
+description: "Search patent databases and academic literature for prior art relevant to an invention. Use when user says \"现有技术检索\", \"prior art search\", \"专利检索\", \"check patents\", or wants to find relevant prior art."
 ---
 
-# Prior-Art Search (CPC/IPC-Guided)
+# Prior Art Search
 
-Find prior art relevant to the claims or invention the user provides, the way an examiner
-builds a search. Read `references/prior-art-databases.md` in this skill folder for database
-notes, classification structure, and the search-string templates.
+Search patents and literature for prior art relevant to: **the invention or claims the user provides (pasted or uploaded)**
+
+Adapted from `/research-lit` for patent-specific searching.
+
+## Constants
+
+- `MAX_PATENT_RESULTS = 20` — Maximum patent documents to analyze in detail
+- `MAX_PAPER_RESULTS = 15` — Maximum academic papers to analyze in detail
+- `SEARCH_YEARS = 10` — How many years back to search
+- `PATENT_DATABASES = "google-patents, espacenet"` — Patent databases to search
 
 ## Inputs
 
-1. Claims, or an invention description, uploaded or pasted by the user.
-2. Effective filing (priority) date, if known: prior art is everything public before it.
-3. Target jurisdiction(s); default US.
-4. Any references already known.
+Read the invention description from:
+1. The user's message or uploaded files, if they contain technical details
+2. `patent/INVENTION_BRIEF.md` if it exists
+3. `INVENTION_BRIEF.md` if it exists at project root
 
-## How searching works in Claude Chat
+## Shared References
 
-- **If a web search tool is available in this chat**, run the searches yourself: query
-  Google Patents (`site:patents.google.com ...`), Espacenet, Google Scholar, and arXiv
-  through it, and open result pages to read abstracts and claims.
-- **If web search is not available**, do not pretend to search. Produce the complete search
-  plan with copy-ready query strings for each database, ask the user to run them and paste
-  or upload the results, then do Steps 4 to 6 on what they return.
-
-No API key, MCP server, or external tool is required either way.
+Load `references/prior-art-databases.md` for search strategy templates and IPC/CPC classification guidance.
 
 ## Workflow
 
-### Step 1: Extract search concepts
+### Step 1: Extract Search Concepts
 
-1. **Core inventive concept** in one or two sentences.
-2. **Technical problem** solved.
-3. **Key technical features**: 4 to 6 elements that define the claims (map them to claim
-   elements if claims are given).
-4. **Synonyms and variants** for each feature, including older terminology and terms used
-   in other fields.
-5. **Predicted CPC/IPC classes** (for example G06N 3/08, G06F 16/00), main group and
-   subgroup, with a one-line reason for each.
+From the invention description, identify:
+1. **Core inventive concept**: The primary technical contribution (1-2 sentences)
+2. **Technical problem**: What problem it solves
+3. **Key technical features**: 4-6 specific technical elements that define the invention
+4. **IPC/CPC classes**: Predict relevant classification codes (e.g., G06N, G06F)
 
-### Step 2: Patent search
+### Step 2: Patent Search
 
-For each concept, combine keyword and classification searches:
+For EACH search concept, search via:
 
-- Keyword: `site:patents.google.com "feature A" "feature B"`, with synonyms joined by OR.
-- Classification: CPC/IPC code combined with one or two key terms (catches translated
-  documents that use other words).
-- Assignee/inventor: known companies, universities, or researchers in the field.
-- Citation chase: backward and forward citations of the closest hits.
-- Family check: other family members of key hits (other languages, broader claims).
+**Google Patents** (via WebSearch):
+```
+WebSearch: "site:patents.google.com [keywords]"
+WebSearch: "[keywords] patent"
+```
+- Try primary keywords + technical problem keywords
+- Search in English regardless of target jurisdiction
+- For CN inventions, also search Chinese keywords via WebSearch
 
-For each relevant patent, record title, number, filing and priority dates, publication date,
-assignee, CPC/IPC codes, legal status if shown, and the passages that matter.
+**Espacenet** (via WebFetch):
+- WebFetch worldwide.espacenet.com/search results for key queries
+- Search by predicted IPC/CPC classes
 
-### Step 3: Non-patent literature
+**Assignee/Inventor Search**:
+- If known companies/universities work in this area, search their patent portfolios
+- WebSearch: "[assignee name] patent [technical area]"
 
-Search Google Scholar, arXiv, Semantic Scholar, and standards or product documentation for
-the same concepts. Record authors, venue, year, and the key teaching. Non-patent literature
-is valid prior art for both § 102 and § 103, and it is where searches most often fall short.
+For each potentially relevant patent found:
+- WebFetch the patent page to extract: title, abstract, representative claims, filing date, assignee, current status
+- Record IPC/CPC classification codes
 
-### Step 4: Classify each reference
+### Step 3: Academic Literature Search
 
-- **Date check**: before or after the effective filing date? Note any § 102(b) grace-period issue.
-- **Overlap risk**: HIGH (appears to disclose one or more claim elements), MEDIUM (related
-  approach to the same problem), LOW (same field, different approach).
-- **Role**: possible § 102 reference, possible § 103 primary or secondary reference, or background.
+Search the same concepts in academic databases:
 
-Group the references by technical approach or CPC class to show the landscape.
+1. **Google Scholar** (via WebSearch): `WebSearch "[keywords] site:scholar.google.com"`
+2. **arXiv** (via WebSearch): Search for preprints
+3. **Semantic Scholar** (via WebSearch)
 
-### Step 5: Preliminary blocking-patent note (optional)
+For each relevant paper found:
+- Extract title, authors, venue, year, key contribution
 
-If the user asks, flag in-force patents whose claims appear to cover the invention, and note
-expired ones (still prior art, no longer enforceable). Say clearly that this is not a
-freedom-to-operate opinion.
+### Step 4: Classification and Analysis
+
+For each reference found, assess:
+
+1. **Relevance**: How closely does it relate to the invention?
+2. **Overlap Risk**: Does it disclose the same or similar technical solution?
+   - HIGH: Anticipates one or more claim elements
+   - MEDIUM: Discloses a related but different approach
+   - LOW: Same general field, different approach
+3. **Relationship**: Is it anticipating, relevant, or merely background?
+
+Organize results by IPC/CPC classification to see the technical landscape.
+
+### Step 5: Freedom-to-Operate Assessment (Preliminary)
+
+Based on the search results:
+- Identify patents with claims that potentially cover the invention
+- Note any expired patents (public domain)
+- Flag areas where claim scope overlap is significant
+
+**Disclaimer**: This is a preliminary assessment only. A professional freedom-to-operate analysis by a patent attorney is recommended before filing.
 
 ### Step 6: Output
 
-```markdown
-## Prior-Art Search Report
+Write `patent/PRIOR_ART_REPORT.md` with:
 
-### Invention / claims searched
-### Search strategy
-- Concepts and synonyms
-- CPC/IPC classes, with reasons
-- Databases and exact query strings used (or to be run)
-- Date range
-### Patent references
-| # | Number | Title | Priority / pub. date | Assignee | CPC/IPC | Key teaching (pinpoint) | Overlap risk | Role |
-### Non-patent literature
-| # | Citation / link | Title | Authors / venue | Year | Key teaching | Relevance | Role |
-### Landscape by approach or class
-### Search gaps and next steps
-[classes or databases not covered, terms not tried, references to obtain in full text]
+```markdown
+## Prior Art Search Report
+
+### Invention Summary
+[1-2 sentence description of the searched invention]
+
+### Search Strategy
+- Keywords used: [...]
+- IPC/CPC classes searched: [...]
+- Databases searched: Google Patents, Espacenet, Google Scholar, arXiv
+- Date range: [year] to present
+
+### Patent References Found
+
+| # | Patent No. | Title | Date | Assignee | IPC/CPC | Key Teaching | Overlap Risk |
+|---|-----------|-------|------|----------|---------|-------------|-------------|
+| 1 | CN... / US... | [title] | [date] | [assignee] | [codes] | [2-3 sentences] | HIGH/MEDIUM/LOW |
+
+### Non-Patent Literature Found
+
+| # | Reference | Title | Authors/Venue | Year | Key Contribution | Relevance |
+|---|-----------|-------|--------------|------|-----------------|-----------|
+| 1 | [DOI/link] | [title] | [authors] | [year] | [1-2 sentences] | HIGH/MEDIUM/LOW |
+
+### Prior Art Landscape
+[Organized by technical approach or IPC class, not just chronological]
+
+### Freedom-to-Operate Preliminary Assessment
+[Which existing patents might block the invention? What is the risk level?]
+
+### Recommendations
+- Suggested claim scope adjustments based on prior art
+- Areas where novelty appears strongest
+- References to watch during prosecution
 ```
 
-Feed the HIGH and MEDIUM references into the `patent-novelty-check` skill for the § 102/103 analysis.
+## Key Rules
 
-## Rules
-
-- Never fabricate patent numbers, titles, dates, or quotations. Mark anything you could not
-  open and confirm as `[VERIFY]`.
-- Search in English and in the target jurisdiction's language (for example Chinese for CN).
-- Do not stop at keywords: classification searching catches synonyms and translations that
-  keywords miss.
-- Include expired patents and old publications; they remain prior art.
-- Search only; do not draft or rewrite claims in this skill.
+- Never fabricate patent numbers or citations. Mark uncertain references with `[VERIFY]`.
+- Search in English AND the target jurisdiction language (Chinese for CN).
+- Patent prior art includes everything published before the priority date, not just patents.
+- Academic papers are valid prior art for both novelty and inventive step.
+- Include expired patents -- they are public domain but still relevant for novelty.

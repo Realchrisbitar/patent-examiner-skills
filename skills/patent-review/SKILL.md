@@ -1,117 +1,185 @@
 ---
 name: patent-review
-description: Critical examiner-style audit of a patent application's claims and specification, written as a mock USPTO office action citing 35 U.S.C. 101, 102, 103 and 112 (with optional EPC and CN grounds), with a follow-up round that re-examines the applicant's amendments. Use when the user asks for a patent review, examiner review, office action, 审查意见 or 专利审查, or wants critical feedback on whether claims and specification would survive examination.
-license: MIT (adapted from wanshuiyin/Auto-claude-code-research-in-sleep; see LICENSE)
+description: "Get an external patent examiner review of a patent application. Use when user says \"专利审查\", \"patent review\", \"审查意见\", \"examiner review\", or wants critical feedback on patent claims and specification."
 ---
 
-# Patent Examiner Review (Mock Office Action)
+# Patent Examiner Review
 
-Act as a senior patent examiner and examine the application the user provides. Do the whole
-examination yourself, in this conversation. No external reviewer model, MCP server, or API
-key is used. The persona is a patent examiner, not a paper reviewer or an academic.
+Get a multi-round patent examiner review of the patent application based on: **the claims, specification, and prior art the user provides (pasted or uploaded)**
+
+Adapted from `/research-review`. The reviewer persona is a patent examiner, not a paper reviewer.
+
+## Constants
+
+- `REVIEW_ROUNDS = 2` — Number of review rounds
+- `EXAMINER_PERSONA = "patent-examiner"` — Persona you adopt for the review
 
 ## Inputs
 
-Work from whatever the user uploads or pastes:
+1. `patent/CLAIMS.md` — all drafted claims
+2. `patent/specification/` — all specification sections
+3. `patent/figures/numeral_index.md` — reference numeral mapping
+4. `patent/PRIOR_ART_REPORT.md` — known prior art
+5. `patent/INVENTION_DISCLOSURE.md` — invention structure
 
-1. **Claims** (required): independent and dependent.
-2. **Specification**: at least the summary and detailed description; drawings and the
-   reference-numeral list if available.
-3. **Known prior art**: references or a search report (for example from `prior-art-search`).
-4. **Jurisdiction**: default USPTO; add EPO or CNIPA grounds only when asked.
+## Workflow
 
-If the specification or prior art is missing, say which grounds you cannot fully examine
-(§ 112(a) needs the specification; §§ 102/103 need references) and examine the rest.
+### Step 1: Gather Patent Context
 
-## Round 1: Examination
+Before starting the examination, compile a comprehensive briefing:
+1. Read all claims (independent + dependent)
+2. Read specification sections (at least summary and detailed description)
+3. Read prior art report for context
+4. Identify: core inventive concept, claim scope, known prior art, target jurisdiction
 
-Read all claims and the specification first. Identify the core inventive concept, the claim
-scope, the closest known prior art, and the effective filing date if stated. Then examine
-each ground separately and in this order. Keep the grounds separate: a finding under one
-statute is not evidence under another (MPEP § 2103).
+### Step 2: Round 1 — Full Examiner Review
 
-1. **Subject matter eligibility (§ 101)**: statutory category, judicial exception,
-   practical application, significantly more. For anything beyond a quick screen, run the
-   full analysis with the `section-101-eligibility` skill's framework.
-2. **Claim definiteness (§ 112(b))**: indefinite terms of degree, subjective terms,
-   antecedent basis, functional language with no clear boundary, mixed statutory classes in
-   one claim, means-plus-function terms (§ 112(f)) and whether the specification discloses
-   corresponding structure (an algorithm, for computer-implemented functions).
-3. **Written description (§ 112(a))**: does the specification show possession of the full
-   scope of each claim? Flag claim elements with no support, and genus claims supported by
-   one species.
-4. **Enablement (§ 112(a))**: could a POSITA make and use the full scope without undue
-   experimentation (the *Wands* factors)?
-5. **Novelty (§ 102)**: does any single reference disclose every element? Name the closest
-   reference and cite passages.
-6. **Non-obviousness (§ 103)**: Graham findings, the combination relied on, and an
-   articulated reason to combine (*KSR*).
-7. **Claim scope and dependent-claim fallbacks**: claims likely too broad to survive, claims
-   too narrow to be useful, dependents that add nothing (§ 112(d)).
-8. **Specification and formalities**: relative or result-to-be-achieved language,
-   inconsistent terminology, reference-numeral mismatches, missing embodiments.
+Perform this examination yourself (in this conversation; no external reviewer, MCP server, or API key), adopting the examiner persona below, with maximum reasoning depth:
 
-Write the result as an office action:
+```
+    You are a senior patent examiner at the [USPTO/CNIPA/EPO].
+    Examine this patent application and issue a detailed office action.
 
-```markdown
-## Office Action (Mock): [application title]
+    CLAIMS:
+    [all claims]
 
-### Summary
-Claims pending: [n]. Rejected: [list]. Objected to: [list]. Allowable subject matter: [list or none].
+    SPECIFICATION SUMMARY:
+    [key sections: title, technical field, background, summary, abstract]
 
-### Claim rejections
-#### Ground 1: 35 U.S.C. 112(b), claims [x]
-[finding, the exact claim language, MPEP citation, suggested amendment]
+    PRIOR ART KNOWN:
+    [prior art references]
 
-#### Ground 2: 35 U.S.C. 103, claims [x] over [Ref A] in view of [Ref B]
-[element-by-element mapping with pinpoint citations, reason to combine]
+    PATENTABILITY STANDARDS TO APPLY:
+    [US: 35 USC 101/102/103/112 | CN: Articles 22, 26 | EP: Articles 54, 56, 83, 84]
 
-### Objections
-[formal issues]
+    Please issue an office action covering:
 
-### Issues table
-| # | Ground | Severity | Claim/section | Issue | Statute/MPEP | Suggested fix |
-|---|---|---|---|---|---|---|
-| 1 | 112(b) | CRITICAL | Claim 3 | "rapid" has no standard | 112(b), MPEP 2173.05(b) | Quantify or define in spec |
+    1. CLAIM CLARITY (112(b)/Art 84):
+       - Are all terms definite?
+       - Any indefinite functional language?
+       - Antecedent basis issues?
 
-### Overall patentability score: [1-10] with one-paragraph justification
+    2. WRITTEN DESCRIPTION (112(a)/Art 83 first para):
+       - Does the spec support ALL claim scope?
+       - Any claim elements without spec support?
+
+    3. ENABLEMENT (112(a)/Art 83):
+       - Can a POSITA practice the invention?
+       - Any missing algorithm/structure for functional claims?
+
+    4. NOVELTY (102/Art 54):
+       - Would any known reference anticipate any claim?
+       - Identify the closest single reference.
+
+    5. NON-OBVIOUSNESS (103/Art 56):
+       - Would any combination render claims obvious?
+       - What is the motivation to combine?
+
+    6. CLAIM SCOPE:
+       - Are independent claims broad enough to be commercially valuable?
+       - Do dependent claims provide meaningful fallback positions?
+       - Any claims that are too broad (likely rejected) or too narrow (not valuable)?
+
+    7. SPECIFICATION QUALITY:
+       - Language issues (subjective terms, relative terms, result-to-be-achieved)
+       - Reference numeral consistency
+       - Missing embodiments
+
+    Format your response as a formal office action with:
+    - GROUNDS OF REJECTION for each issue (cite statute)
+    - SUGGESTED AMENDMENTS for each issue
+    - OVERALL PATENTABILITY SCORE: 1-10
+
+    Be rigorous and specific. This is a real examination.
 ```
 
-Severity: **CRITICAL** = a rejection that will issue as the claims stand (for example
-anticipation, indefiniteness, no written description support). **MAJOR** = a likely
-rejection that could be argued (obviousness, weak scope, thin support). **MINOR** = language,
-numerals, formatting.
+### Step 3: Implement Fixes (Round 1)
 
-## Round 2: Re-examination of the response
+Based on the examiner's office action:
 
-When the user replies with amendments or arguments (or asks you to propose them):
+1. **CRITICAL issues** (102 rejection, 112 indefiniteness, missing enablement):
+   - Must be fixed before proceeding
+   - Amend claims or add specification support
 
-1. If the user asks you to propose amendments, give each one as old claim text → new claim
-   text, with the specification passage that supports it. Never add matter the specification
-   does not support (§ 132).
-2. Re-examine as the same examiner: Is each prior rejection overcome, maintained, or
-   withdrawn, and why? Did the amendments introduce new issues (new § 112 problems, new
-   matter, narrowed scope that a reference now meets)?
-3. Give an updated score and the remaining grounds.
+2. **MAJOR issues** (103 obviousness, weak claim scope, missing support):
+   - Should be fixed or argued
+   - Consider claim amendments or specification additions
 
-```markdown
-## Response to Amendment (Mock)
-| Prior ground | Status (overcome / maintained / new) | Reason |
-|---|---|---|
-### New issues introduced
-### Updated score: [x]/10
-### Remaining items before allowance
-- [ ] CRITICAL issues resolved
-- [ ] MAJOR issues resolved or argued
-- [ ] Every amendment supported by the specification
+3. **MINOR issues** (language quality, numeral consistency, formatting):
+   - Fix if time permits
+   - Document in output for later cleanup
+
+For each fix:
+- Show the specific change (old claim -> new claim)
+- Explain how the fix addresses the examiner's concern
+
+### Step 4: Round 2 — Follow-Up Review
+
+Continue as the same examiner from Round 1, in this conversation, and re-examine:
+
+```
+    Here is the revised patent application after addressing your office action.
+
+    CHANGES MADE:
+    [list of all changes with rationale]
+
+    REVISED CLAIMS:
+    [updated claims]
+
+    REVISED SPECIFICATION EXCERPTS:
+    [changed sections]
+
+    Please re-examine:
+    1. Are the previous rejections overcome?
+    2. Are there new issues introduced by the amendments?
+    3. What is the updated patentability score?
+    4. Any remaining grounds for rejection?
 ```
 
-## Rules
+### Step 5: Generate Improvement Report
 
-- Cite the statute and MPEP section for every ground of rejection.
-- Analyze only references whose text is in the conversation. Never invent a reference,
-  passage, or date; mark anything unconfirmed `[VERIFY]`.
-- Be rigorous and specific, as in a real examination, and quote the exact claim language at issue.
-- If the score is below 5/10 after Round 2, say that the application needs significant rework.
-- This is a mock examination for review and training. It is not a legal opinion, and real
-  prosecution may differ.
+Write `patent/PATENT_REVIEW.md`:
+
+```markdown
+## Patent Review Report
+
+### Application Summary
+[Title, claims count, jurisdiction]
+
+### Review Round 1
+#### Office Action Summary
+[Key findings from examiner]
+
+#### Issues Found
+| # | Type | Severity | Claim/Section | Issue | Citation | Fix Applied |
+|---|------|----------|--------------|-------|----------|-------------|
+| 1 | Clarity | CRITICAL | Claim 3 | Indefinite term "rapid" | 112(b) | Defined in spec |
+| 2 | Novelty | MAJOR | Claim 1 | Ref X anticipates element C | 102 | Amended claim |
+
+#### Score After Round 1: [X]/10
+
+### Review Round 2
+#### Follow-Up Assessment
+[Are previous rejections overcome?]
+
+#### Remaining Issues
+[Any issues still outstanding]
+
+#### Score After Round 2: [X]/10
+
+### Recommendations
+[Final recommendations before proceeding to jurisdiction formatting]
+- [ ] All CRITICAL issues resolved
+- [ ] All MAJOR issues resolved or argued
+- [ ] Specification supports all claim amendments
+- [ ] Ready for jurisdiction formatting
+```
+
+## Key Rules
+
+- The reviewer persona must be a patent examiner, not a paper reviewer or academic.
+- Always reason at maximum depth; this is a real examination.
+- Address CRITICAL and MAJOR issues before proceeding to the next phase.
+- Document all changes in the review report for traceability.
+- If the patentability score is below 5/10 after Round 2, recommend significant rework before filing.
+- The review is advisory -- actual prosecution may proceed differently.

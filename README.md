@@ -16,11 +16,11 @@ find prior art and to verify MPEP sections, case examples, and public patent dat
 | Stage | Skill | What it does |
 |---|---|---|
 | 1. Initial audit | [`section-101-eligibility`](skills/section-101-eligibility/SKILL.md) | MPEP § 2106 *Alice/Mayo* analysis: Step 1 category and utility, Step 2A Prong One and Prong Two, Step 2B. Keeps § 101 separate from §§ 102/103/112 (MPEP § 2103). |
-| 1. Initial audit | [`patent-claims-analyzer`](skills/patent-claims-analyzer/SKILL.md) | § 112 audit: antecedent basis, definiteness, dependency, § 112(d), § 112(f) triggers, with an optional bundled Python checker. |
-| 1. Initial audit | [`patent-101-102-103-evaluator`](skills/patent-101-102-103-evaluator/SKILL.md) | Overall patentability scoring across §§ 101, 102, 103, and 112, with three stdlib Python scripts (scorer, search planner, landscape mapper). |
-| 2. Search | [`prior-art-search`](skills/prior-art-search/SKILL.md) | CPC/IPC-guided patent and non-patent literature search, ranked by overlap risk. |
-| 2. Search | [`patent-novelty-check`](skills/patent-novelty-check/SKILL.md) | § 102 anticipation matrix with pinpoint citations and § 103 *Graham*/*KSR* analysis of the references found. |
-| 3. Office Action drafting | [`patent-review`](skills/patent-review/SKILL.md) | Full mock office action review of claims and specification, with a follow-up round on amendments. |
+| 1. Initial audit | [`patent-claims-analyzer`](skills/patent-claims-analyzer/SKILL.md) | § 112(b) claims analysis (antecedent basis, definiteness, claim structure) using the original project's bundled stdlib Python analyzer, with MPEP citations and suggested fixes. |
+| 1. Initial audit | [`patent-101-102-103-evaluator`](skills/patent-101-102-103-evaluator/SKILL.md) | Patentability research skill: §§ 101, 102, 103, and 112 criteria, prior-art search planning, claim and landscape mapping, freedom-to-operate background, with three stdlib Python scripts (scorer, search planner, landscape mapper). |
+| 2. Search | [`prior-art-search`](skills/prior-art-search/SKILL.md) | Patent and academic literature search (Google Patents, Espacenet, Scholar, arXiv) organized by IPC/CPC class, with overlap-risk ratings and a preliminary freedom-to-operate note. |
+| 2. Search | [`patent-novelty-check`](skills/patent-novelty-check/SKILL.md) | Claim-element anticipation matrix (§ 102) and reference-combination obviousness matrix (§ 103), an examiner verification pass, and US/CN/EP jurisdiction verdicts. |
+| 3. Office Action drafting | [`patent-review`](skills/patent-review/SKILL.md) | Two-round examiner review: a formal mock office action covering §§ 101/102/103/112 (and CN/EP grounds), then a follow-up re-examination of the fixes. |
 | 3. Office Action drafting | [`oa-draft`](skills/oa-draft/SKILL.md) | Formal rejection paragraphs: § 101, § 112(a)/(b)/(d)/(f), § 102(a)(1)/(a)(2) with limitation-by-limitation citations, § 103 with an explicit MPEP § 2143 rationale, allowable subject matter, and 37 CFR 1.75/1.83/1.84 objections. |
 | 4. Amendments and allowance | [`applicant-argument-rebuttal`](skills/applicant-argument-rebuttal/SKILL.md) | Judges each applicant argument under BRI and MPEP §§ 2141-2145 and 716, drafts the "Response to Arguments", and decides Final versus Non-Final under MPEP § 706.07(a). |
 | 4. Amendments and allowance | [`prosecution-actions`](skills/prosecution-actions/SKILL.md) | Restriction and election of species (MPEP §§ 806-809), interview summaries (PTOL-413), after-final review and advisory actions (37 CFR 1.116), reasons for allowance (MPEP § 1302.14), and examiner's amendments. |
@@ -59,10 +59,25 @@ original `LICENSE` file.
 | `patent-101-102-103-evaluator` | [borghei/Claude-Skills](https://github.com/borghei/Claude-Skills) `research/patent` | MIT + Commons Clause (no selling) |
 | `section-101-eligibility`, `oa-draft`, `applicant-argument-rebuttal`, `prosecution-actions` | New in this repository | MIT |
 
-Changes from the originals: external reviewer calls (`mcp__codex__codex` and similar), MCP
-server and plugin paths, and Claude Code-only frontmatter keys were removed; the steps now
-tell Claude to do the analysis in the conversation; frontmatter was reduced to `name`,
-`description`, and `license`; and each skill was narrowed to examination work.
+Their text is the upstream text. The only edits are the ones Claude Chat needs, listed below;
+every other line is unchanged. [`UPSTREAM_CHANGES.md`](UPSTREAM_CHANGES.md) shows each edit as
+a diff against the upstream commit.
+
+- **Codex/MCP reviewer calls replaced** (`patent-review`, `patent-novelty-check`): the
+  `mcp__codex__codex` and `mcp__codex__codex-reply` calls, the reviewer-backend notice, the
+  Codex MCP setup step, and the `REVIEWER_MODEL` constant are replaced by an instruction to do
+  the same examination in the conversation. The examiner prompts themselves are unchanged.
+- **Frontmatter**: keys claude.ai rejects (`allowed-tools`, `argument-hint`, `tools`, `model`)
+  are removed; `patent` is renamed `patent-101-102-103-evaluator` to match its folder.
+- **`$ARGUMENTS`** (a Claude Code placeholder) is replaced by "what the user provides".
+- **Paths**: `../shared-references/*.md` now points to copies bundled verbatim in each skill's
+  `references/` folder; the claims analyzer and evaluator point to their `scripts/` folders
+  instead of the plugin's `mcp_server` or `patent/scripts` paths.
+- **`prior-art-search`**: the `/arxiv` and `/semantic-scholar` (API key) helpers become plain web search.
+
+Some upstream steps still read from and write to a `patent/` folder (for example
+`patent/PRIOR_ART_REPORT.md`). In Claude Chat, paste or upload those inputs instead, and ask
+for outputs as files or in the reply.
 
 ## Disclaimer
 

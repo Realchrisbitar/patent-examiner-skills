@@ -1,23 +1,20 @@
 ---
 name: patent-101-102-103-evaluator
 description: >
-  US patentability evaluator covering 35 U.S.C. 101 utility and eligibility, 102 novelty,
-  103 non-obviousness, and 112 enablement and definiteness, plus claim-element mapping,
-  prior-art search planning, and landscape clustering, with three bundled stdlib Python
-  scripts (patentability scorer, prior-art search planner, claim landscape mapper). Use when
-  scoring an invention's patentability, mapping claims against prior art, planning a
-  prior-art search, or mapping an IP landscape.
-license: MIT + Commons Clause (from borghei/Claude-Skills; see LICENSE)
+  Patent research and IP landscape: prior-art search, claim mapping, landscape
+  analysis, and freedom-to-operate. Use when conducting a prior-art search,
+  mapping an IP landscape, evaluating patentability, or running an FTO analysis.
+license: MIT + Commons Clause
 metadata:
-  version: 1.0.0-examiner
-  author: borghei (adapted)
+  version: 1.0.0
+  author: borghei
   category: research
   domain: research
-  updated: 2026-11-27
-  tags: [patent, prior-art, patentability, claims, landscape, "101", "102", "103", "112"]
+  updated: 2026-05-27
+  tags: [patent, ip, prior-art, freedom-to-operate, patentability, claims, landscape]
 ---
 
-# Patent 101/102/103/112 Evaluator
+# Patent Research
 
 A research-focused patent skill (not legal filing). Covers prior-art
 search, IP landscape mapping, claim analysis, freedom-to-operate, and
@@ -41,20 +38,6 @@ patent attorney.
 - Existing prior art known (key references)
 - Competitor list
 - Timeline pressure (filing deadline, product launch)
-
-## Running in Claude Chat
-
-Everything here runs inside the chat. The three scripts in this skill's `scripts/` folder
-are stdlib-only Python with no network calls and no API keys. When code execution is on,
-write the user's facts to a JSON file in the schema shown at the top of each script and run
-it from this skill's folder. When code execution is off, apply the same criteria by hand
-and present the same tables. The scripts never query a patent database: every patent,
-reference, and judgment comes from what the user uploads or pastes.
-
-For examination-grade work, hand off to the dedicated skills: `section-101-eligibility`
-for the full MPEP 2106 analysis, `patent-novelty-check` for element-by-element 102/103
-matrices, and `patent-claims-analyzer` for 112(b). Keep each statutory ground separate
-(MPEP 2103).
 
 ## Clarify First
 
@@ -183,7 +166,8 @@ infringing someone else's patent?
 **Out of Scope:**
 - Drafting, filing or prosecuting patent applications
 - Formal freedom-to-operate, infringement or validity opinions. These need a licensed patent attorney.
-- IP licensing agreements and company-level IP counsel
+- IP licensing agreements (see `legal/contract-review/`)
+- Strategic IP counsel at company level (see `c-level-advisor/general-counsel-advisor/`)
 - Trademarks and copyright
 
 **Important Caveats:**
@@ -197,10 +181,8 @@ infringing someone else's patent?
 - `references/claim-mapping-and-landscape.md` — claim analysis, landscape visualization
 - `references/freedom-to-operate-and-patentability.md` — FTO process, patentability criteria
 
-## Related skills (in this repository)
+## Related skills
 
-- `section-101-eligibility`: full MPEP 2106 Alice/Mayo analysis
-- `patent-novelty-check`: element-by-element 102 matrix and 103 Graham/KSR analysis
-- `patent-claims-analyzer`: 112(b) definiteness and antecedent basis audit
-- `prior-art-search`: CPC/IPC-guided search
-- `patent-review`: full mock office action
+- `legal/contract-review` — IP licensing contracts
+- `c-level-advisor/general-counsel-advisor` — strategic IP counsel
+- `research/litreview` — non-patent literature search overlap
