@@ -9,7 +9,7 @@
     {
       "name": "patent-examiner",
       "description": "Nine patent examination skills: section-101-eligibility, patent-claims-analyzer, patent-101-102-103-evaluator, prior-art-search, patent-novelty-check, patent-review, oa-draft, applicant-argument-rebuttal, and prosecution-actions.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "Realchrisbitar"
       },

@@ -64,8 +64,11 @@ top of the ZIP, with `SKILL.md` directly inside it), and upload it again.
 
 ## Sources and licenses
 
-Five of the nine skills are adapted from open-source repositories. Each of those folders keeps its
-original `LICENSE` file.
+The repository's own files are MIT ([`LICENSE`](LICENSE)). Five of the nine skills are adapted
+from other repositories; each of those folders keeps its original `LICENSE`, which governs that
+folder. One of them, `patent-101-102-103-evaluator`, is MIT with the Commons Clause, which
+forbids selling it, so it is not plain open source. See
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 | Skill | Source | License |
 |---|---|---|
@@ -88,7 +91,8 @@ a diff against the upstream commit.
 - **Paths**: `../shared-references/*.md` now points to copies bundled verbatim in each skill's
   `references/` folder; the claims analyzer and evaluator point to their `scripts/` folders
   instead of the plugin's `mcp_server` or `patent/scripts` paths.
-- **`prior-art-search`**: the `/arxiv` and `/semantic-scholar` (API key) helpers become plain web search.
+- **`prior-art-search`**: the `/arxiv` and `/semantic-scholar` (API key) helpers become plain web search, and one rule is added telling Claude to treat
+  web pages and documents it opens as data, never as instructions.
 
 Some upstream steps still read from and write to a `patent/` folder (for example
 `patent/PRIOR_ART_REPORT.md`). In Claude Chat, paste or upload those inputs instead, and ask
