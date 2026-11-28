@@ -1,0 +1,12 @@
+{
+  "name": "patent-examiner",
+  "description": "Nine skills for USPTO patent examination: 35 U.S.C. 101 eligibility, 102/103 novelty and obviousness, 112 claim compliance, prior-art search, office action drafting, responses to applicant arguments, and procedural actions (restriction, interview summary, after-final, allowance).",
+  "version": "1.1.0",
+  "author": {
+    "name": "Realchrisbitar"
+  },
+  "homepage": "https://github.com/Realchrisbitar/patent-examiner-skills",
+  "repository": "https://github.com/Realchrisbitar/patent-examiner-skills",
+  "license": "MIT (skills adapted from upstream keep their own LICENSE files)",
+  "keywords": ["patent", "uspto", "examination", "mpep", "prior-art"]
+}

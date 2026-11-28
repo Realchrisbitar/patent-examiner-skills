@@ -34,7 +34,22 @@ All three prosecution skills (`oa-draft`, `applicant-argument-rebuttal`,
 `prosecution-actions`) never invent patent numbers, dates, CPC symbols, or record citations.
 Anything they cannot confirm is marked `[VERIFY IN RECORD]` and listed after the draft.
 
-## Install on claude.ai
+## Install
+
+### Option A: add this repository as a marketplace (all nine skills at once)
+
+This repository is a plugin marketplace with one plugin, `patent-examiner`, which holds all
+nine skills.
+
+- **Claude app:** add a marketplace from GitHub, enter `Realchrisbitar/patent-examiner-skills`,
+  then install the `patent-examiner` plugin from it.
+- **Claude Code:**
+
+  ```
+  /plugin install patent-examiner --marketplace Realchrisbitar/patent-examiner-skills
+  ```
+
+### Option B: upload skills one by one
 
 1. Turn on **Code execution and file creation** in Settings → Capabilities (skills need it).
 2. Download the ZIPs from the [latest release](../../releases/latest): one per skill, or
